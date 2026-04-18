@@ -1,0 +1,68 @@
+# ─── Secrets & API Keys ──────────────────────────────────────────────────────
+# Never commit files that might contain keys or tokens
+.env
+.env.*
+.env.local
+.env.*.local
+*.key
+*.pem
+secrets.json
+config.local.json
+api_keys.txt
+
+# ─── macOS ───────────────────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Icon?
+ehthumbs.db
+Thumbs.db
+
+# ─── Node / npm (if you ever add build tooling) ───────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json
+yarn.lock
+.pnpm-store/
+dist/
+build/
+out/
+
+# ─── Editor & IDE ─────────────────────────────────────────────────────────────
+.vscode/
+!.vscode/extensions.json   # allow sharing recommended extensions
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.swp
+*~
+
+# ─── Chrome Extension Build Artifacts ────────────────────────────────────────
+# Packed extension files — build from source instead
+*.crx
+*.pem
+*.zip
+
+# ─── Logs & Debug ─────────────────────────────────────────────────────────────
+*.log
+logs/
+crash-*.txt
+
+# ─── Test & Coverage ─────────────────────────────────────────────────────────
+coverage/
+.nyc_output/
+*.lcov
+
+# ─── Temporary Files ──────────────────────────────────────────────────────────
+*.tmp
+*.temp
+*.bak
+*.orig
