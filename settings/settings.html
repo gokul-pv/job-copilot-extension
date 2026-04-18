@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobCopilot — Settings</title>
+  <meta name="description" content="Configure your JobCopilot AI career assistant — upload resume, link GitHub, set preferences and API keys.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- ── Sidebar Nav ── -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-icon">🚀</span>
+        <div class="brand-text">
+          <div class="brand-name">JobCopilot</div>
+          <div class="brand-sub">Settings</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a class="nav-item active" data-section="resume" href="#">
+          <span>📄</span> Resume
+        </a>
+        <a class="nav-item" data-section="github" href="#">
+          <span>🐙</span> GitHub
+        </a>
+        <a class="nav-item" data-section="preferences" href="#">
+          <span>🎯</span> Preferences
+        </a>
+        <a class="nav-item" data-section="api" href="#">
+          <span>🔑</span> API Keys
+        </a>
+        <a class="nav-item" data-section="advanced" href="#">
+          <span>⚙️</span> Advanced
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="../vault/vault.html" target="_blank" class="sidebar-link">📦 Open Vault</a>
+      </div>
+    </aside>
+
+    <!-- ── Main Content ── -->
+    <main class="main-area">
+
+      <!-- ── Section: Resume ── -->
+      <section class="settings-section active" id="section-resume">
+        <div class="section-header">
+          <h1 class="section-title">Resume Upload</h1>
+          <p class="section-desc">Upload your master resume PDF. JobCopilot uses Gemini AI to structure and analyze it, keeping your data fully private.</p>
+        </div>
+
+        <div class="resume-status-card" id="resumeStatusCard" style="display:none">
+          <div class="status-icon-wrap success">✅</div>
+          <div class="status-info">
+            <div class="status-name" id="resumeName">Resume loaded</div>
+            <div class="status-meta" id="resumeMeta">Parsed successfully</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="btnClearResume">Remove</button>
+        </div>
+
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-icon">📄</div>
+          <div class="drop-title">Drop your resume PDF here</div>
+          <div class="drop-sub">or click to browse</div>
+          <input type="file" id="resumeInput" accept=".pdf" style="display:none">
+        </div>
+
+        <div class="progress-wrap" id="resumeProgress" style="display:none">
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="resumeProgressFill"></div>
+          </div>
+          <div class="progress-label" id="resumeProgressLabel">Parsing with AI...</div>
+        </div>
+
+        <div class="privacy-note">
+          <span class="privacy-icon">🔒</span>
+          <span>Your resume is processed locally. Only anonymized text is sent to the Gemini API. PII (email, phone, address) is automatically masked.</span>
+        </div>
+
+        <div class="resume-preview" id="resumePreview" style="display:none">
+          <h3 class="preview-title">Parsed Resume</h3>
+          <div class="preview-content" id="resumePreviewContent"></div>
+        </div>
+      </section>
+
+      <!-- ── Section: GitHub ── -->
+      <section class="settings-section" id="section-github">
+        <div class="section-header">
+          <h1 class="section-title">GitHub Integration</h1>
+          <p class="section-desc">Link your GitHub profile to automatically include your top projects and technical skills in the analysis.</p>
+        </div>
+
+        <div class="github-status-card" id="githubStatusCard" style="display:none">
+          <div class="status-icon-wrap success">✅</div>
+          <div class="status-info">
+            <div class="status-name" id="githubName">GitHub connected</div>
+            <div class="status-meta" id="githubMeta">Loading repos...</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="btnClearGithub">Disconnect</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="githubUrl">GitHub Profile URL</label>
+          <input type="url" id="githubUrl" class="form-input" placeholder="https://github.com/yourusername">
+          <div class="form-hint">Paste your full GitHub profile URL or just your username</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="githubToken">
+            Personal Access Token <span class="optional-tag">Optional</span>
+          </label>
+          <input type="password" id="githubToken" class="form-input" placeholder="ghp_... (increases rate limit to 5000/hr)">
+          <div class="form-hint">
+            <a href="https://github.com/settings/tokens/new?description=JobCopilot&scopes=public_repo" target="_blank" rel="noopener">Generate a token →</a>
+             Only needs <code>public_repo</code> scope (read-only).
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="btnParseGithub">
+          <span>🐙</span> Connect GitHub
+        </button>
+
+        <div class="github-repos" id="githubRepos" style="display:none">
+          <h3 class="repos-title">Top Projects Loaded</h3>
+          <div class="repo-list" id="repoList"></div>
+        </div>
+      </section>
+
+      <!-- ── Section: Preferences ── -->
+      <section class="settings-section" id="section-preferences">
+        <div class="section-header">
+          <h1 class="section-title">Career Preferences</h1>
+          <p class="section-desc">Describe your ideal role in natural language. This context is used to personalize the fit analysis and tailored bullets.</p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="preferences">Your Ideal Role</label>
+          <textarea
+            id="preferences"
+            class="form-textarea"
+            rows="5"
+            placeholder="e.g., I want a Research Engineer role in London or remote, focusing on Computer Vision and Generative AI. I'm looking for £70k+ and care deeply about working on real-world impactful problems in a small team."></textarea>
+          <div class="form-hint">Be as specific as possible — location, salary, stack, industry, team size, remote preference.</div>
+        </div>
+
+        <div class="template-chips">
+          <span class="template-label">Quick templates:</span>
+          <button class="chip" data-template="ml">ML Engineer</button>
+          <button class="chip" data-template="swe">Software Engineer</button>
+          <button class="chip" data-template="ds">Data Scientist</button>
+          <button class="chip" data-template="research">Research Scientist</button>
+        </div>
+
+        <button class="btn btn-primary" id="btnSavePreferences">
+          <span>💾</span> Save Preferences
+        </button>
+      </section>
+
+      <!-- ── Section: API Keys ── -->
+      <section class="settings-section" id="section-api">
+        <div class="section-header">
+          <h1 class="section-title">API Configuration</h1>
+          <p class="section-desc">Your API keys are stored locally in Chrome — never sent to any server except the respective AI provider.</p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="geminiKey">
+            Gemini API Key <span class="required-tag">Required</span>
+          </label>
+          <div class="input-with-action">
+            <input type="password" id="geminiKey" class="form-input" placeholder="AIza...">
+            <button class="input-action-btn" id="btnToggleGeminiKey" title="Show/hide key">👁</button>
+          </div>
+          <div class="form-hint">
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Get a free Gemini API key →</a>
+          </div>
+          <div class="key-status" id="geminiKeyStatus"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="modelSelect">
+            Generation Model
+            <span class="model-badge new-badge">Updated</span>
+          </label>
+          <select id="modelSelect" class="form-select">
+            <optgroup label="── Gemini 2.5 (Latest) ──">
+              <option value="gemini-2.5-pro">gemini-2.5-pro — Most capable, best reasoning</option>
+              <option value="gemini-2.5-flash" selected>gemini-2.5-flash — ⭐ Recommended: fast + smart</option>
+            </optgroup>
+            <optgroup label="── Gemini 2.0 (Stable) ──">
+              <option value="gemini-2.0-flash">gemini-2.0-flash — Stable, reliable</option>
+              <option value="gemini-2.0-flash-lite">gemini-2.0-flash-lite — Fastest, lowest cost</option>
+            </optgroup>
+          </select>
+          <div class="custom-model-row">
+            <span class="custom-model-or">or</span>
+            <input
+              type="text"
+              id="modelCustom"
+              class="form-input custom-model-input"
+              placeholder="Enter any model ID, e.g. gemini-2.5-pro-exp-03-25"
+              autocomplete="off"
+              spellcheck="false"
+            >
+          </div>
+          <div class="form-hint">Custom ID overrides the dropdown. Leave blank to use the selection above.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="embeddingModelSelect">
+            Embedding Model
+            <span class="model-badge">Semantic Matching</span>
+          </label>
+          <select id="embeddingModelSelect" class="form-select">
+            <optgroup label="── Gemini Embeddings (Latest) ──">
+              <option value="gemini-embedding-exp-03-07">gemini-embedding-exp-03-07 — ⭐ Newest, highest quality</option>
+              <option value="text-embedding-005" selected>text-embedding-005 — Recommended stable</option>
+            </optgroup>
+            <optgroup label="── Previous Generation ──">
+              <option value="text-embedding-004">text-embedding-004 — Stable (widely tested)</option>
+              <option value="text-multilingual-embedding-002">text-multilingual-embedding-002 — Best for non-English</option>
+            </optgroup>
+          </select>
+          <div class="custom-model-row">
+            <span class="custom-model-or">or</span>
+            <input
+              type="text"
+              id="embeddingModelCustom"
+              class="form-input custom-model-input"
+              placeholder="Enter any embedding model ID, e.g. gemini-embedding-exp-03-07"
+              autocomplete="off"
+              spellcheck="false"
+            >
+          </div>
+          <div class="form-hint">Custom ID overrides the dropdown. Used for cosine similarity matching.</div>
+        </div>
+
+        <div class="divider"><span>Optional Integrations</span></div>
+
+        <div class="form-group">
+          <label class="form-label" for="serpApiKey">
+            SerpAPI Key <span class="optional-tag">Optional</span>
+          </label>
+          <input type="password" id="serpApiKey" class="form-input" placeholder="Enables company web search for interview questions">
+          <div class="form-hint"><a href="https://serpapi.com/" target="_blank" rel="noopener">Get SerpAPI key →</a> Free tier: 100 searches/month</div>
+        </div>
+
+        <button class="btn btn-primary" id="btnSaveApiKeys">
+          <span>🔑</span> Save API Keys
+        </button>
+
+        <button class="btn btn-ghost btn-sm" id="btnTestApi" style="margin-top:8px">
+          Test Connection
+        </button>
+        <div class="test-result" id="testResult"></div>
+      </section>
+
+      <!-- ── Section: Advanced ── -->
+      <section class="settings-section" id="section-advanced">
+        <div class="section-header">
+          <h1 class="section-title">Advanced Settings</h1>
+          <p class="section-desc">Fine-tune JobCopilot's behaviour and privacy settings.</p>
+        </div>
+
+        <div class="toggle-group">
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <div class="toggle-label">Auto-Analyze on Page Load</div>
+              <div class="toggle-desc">Automatically run analysis when a job page loads (uses API credits)</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="autoAnalyze">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <div class="toggle-label">PII Redaction Mode</div>
+              <div class="toggle-desc">Mask email, phone, and address before sending resume to AI (recommended)</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="piiRedaction" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <div class="toggle-label">Smart-Paste Buttons</div>
+              <div class="toggle-desc">Inject ✨ Smart Fill buttons on application form fields</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="smartPaste" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="btnSaveAdvanced">
+          <span>💾</span> Save Settings
+        </button>
+
+        <div class="danger-zone">
+          <h3 class="danger-title">Danger Zone</h3>
+          <div class="danger-buttons">
+            <button class="btn btn-danger btn-sm" id="btnClearAll">Clear All Data</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Toast ── -->
+      <div class="toast" id="toast"></div>
+    </main>
+  </div>
+
+  <script src="settings.js"></script>
+</body>
+</html>

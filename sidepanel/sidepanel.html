@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobCopilot — Analysis Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <!-- ── Header ── -->
+  <header class="panel-header">
+    <div class="header-logo">
+      <span class="header-icon">🚀</span>
+      <span class="header-title">JobCopilot</span>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="btnSave" title="Save snapshot to Vault" style="display:none">💾</button>
+      <button class="icon-btn" id="btnSettings" title="Settings">⚙️</button>
+    </div>
+  </header>
+
+  <!-- ── Job Info Bar ── -->
+  <div class="job-info-bar" id="jobInfoBar" style="display:none">
+    <div class="job-info-text">
+      <div class="job-info-title" id="jobTitle">—</div>
+      <div class="job-info-company" id="jobCompany">—</div>
+    </div>
+    <div class="platform-badge" id="platformBadge">—</div>
+  </div>
+
+  <!-- ── Empty State ── -->
+  <div class="empty-state" id="emptyState">
+    <div class="empty-icon">🔍</div>
+    <div class="empty-title">No job page detected</div>
+    <div class="empty-sub">Navigate to a job posting on LinkedIn, Glassdoor, Greenhouse, or other job boards.</div>
+    <div class="empty-platforms">
+      <span>LinkedIn</span><span>Glassdoor</span><span>Greenhouse</span>
+      <span>Lever</span><span>Indeed</span><span>Workday</span>
+    </div>
+  </div>
+
+  <!-- ── Setup Required ── -->
+  <div class="setup-card" id="setupCard" style="display:none">
+    <div class="setup-icon">⚙️</div>
+    <div class="setup-title" id="setupTitle">Setup Required</div>
+    <div class="setup-desc" id="setupDesc">Configure JobCopilot to get started</div>
+    <button class="btn btn-primary" id="btnGoSettings">Open Settings</button>
+  </div>
+
+  <!-- ── Analyzing State ── -->
+  <div class="analyzing-state" id="analyzingState" style="display:none">
+    <div class="analyze-spinner"></div>
+    <div class="analyze-title">Analyzing your fit...</div>
+    <div class="analyze-progress-bar">
+      <div class="analyze-progress-fill" id="progressFill"></div>
+    </div>
+    <div class="analyze-message" id="analyzeMessage">Preparing profile...</div>
+  </div>
+
+  <!-- ── Main Content (post-analysis) ── -->
+  <div class="main-content" id="mainContent" style="display:none">
+
+    <!-- Score Hero Section -->
+    <div class="score-hero">
+      <div class="score-gauge-wrapper">
+        <svg class="score-gauge" viewBox="0 0 100 100" width="100" height="100">
+          <circle class="gauge-bg" cx="50" cy="50" r="42" />
+          <circle class="gauge-fill" id="gaugeFill" cx="50" cy="50" r="42"
+            stroke-dasharray="0 264" stroke-dashoffset="66" />
+        </svg>
+        <div class="score-center">
+          <div class="score-num" id="scoreNum">—</div>
+          <div class="score-denom">/100</div>
+        </div>
+      </div>
+      <div class="score-details">
+        <div class="score-explain" id="scoreExplain">Analyzing...</div>
+        <div class="score-breakdown" id="scoreBreakdown"></div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="fit">🎯 Fit</button>
+      <button class="tab-btn" data-tab="bullets">✏️ Bullets</button>
+      <button class="tab-btn" data-tab="interview">🎤 Interview</button>
+      <button class="tab-btn" data-tab="paste">📋 Autofill</button>
+    </div>
+
+    <!-- Tab: Fit Score -->
+    <div class="tab-content active" id="tab-fit">
+      <div class="section-label">✅ Where You Match</div>
+      <div class="match-list" id="matchList"></div>
+
+      <div class="section-label gap-label">⚠️ Gaps to Address</div>
+      <div class="gap-list" id="gapList"></div>
+
+      <div class="section-label semantic-label">🔬 Semantic Matches</div>
+      <div class="semantic-list" id="semanticList"></div>
+
+      <div class="insight-card" id="insightCard" style="display:none">
+        <div class="insight-label">💡 Company Insight</div>
+        <div class="insight-text" id="insightText"></div>
+      </div>
+    </div>
+
+    <!-- Tab: Resume Bullets -->
+    <div class="tab-content" id="tab-bullets">
+      <div class="bullets-intro">AI-tailored bullets for <em id="bulletTargetCompany">this role</em></div>
+      <div class="bullet-list" id="bulletList"></div>
+      <div class="app-tip-card" id="appTipCard" style="display:none">
+        <div class="app-tip-label">💡 Application Tip</div>
+        <div class="app-tip-text" id="appTipText"></div>
+      </div>
+    </div>
+
+    <!-- Tab: Interview Prep -->
+    <div class="tab-content" id="tab-interview">
+      <div class="interview-intro">Expert questions that prove you've done your homework</div>
+      <div class="question-list" id="questionList"></div>
+    </div>
+
+    <!-- Tab: Smart Autofill -->
+    <div class="tab-content" id="tab-paste">
+      <div class="autofill-intro">
+        <div class="autofill-intro-title">Smart-Paste is Active</div>
+        <div class="autofill-intro-sub">Look for the <span class="inline-badge">✨ Smart Fill</span> button next to open-ended questions in application forms.</div>
+      </div>
+      <div class="autofill-manual">
+        <div class="section-label">✍️ Generate Custom Answer</div>
+        <textarea id="customQuestion" placeholder="Paste an open-ended question here..." rows="3"></textarea>
+        <button class="btn btn-primary btn-full" id="btnGenerateAnswer">Generate Answer</button>
+        <div class="generated-answer-wrap" id="generatedAnswerWrap" style="display:none">
+          <div class="generated-answer" id="generatedAnswer"></div>
+          <button class="btn btn-ghost btn-sm" id="btnCopyAnswer">📋 Copy Answer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Error State ── -->
+  <div class="error-state" id="errorState" style="display:none">
+    <div class="error-icon">⚠️</div>
+    <div class="error-msg" id="errorMsg">Something went wrong</div>
+    <button class="btn btn-primary" id="btnRetry">Retry Analysis</button>
+  </div>
+
+  <!-- ── Bottom Toolbar (when JD present) ── -->
+  <div class="bottom-bar" id="bottomBar" style="display:none">
+    <button class="btn btn-primary btn-analyze" id="btnAnalyze">
+      <span class="btn-icon">⚡</span> Analyze This Job
+    </button>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

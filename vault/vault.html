@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobCopilot — Application Vault</title>
+  <meta name="description" content="View your tracked job applications, fit scores, tailored bullets, and application history.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vault.css">
+</head>
+<body>
+  <div class="vault-layout">
+    <!-- ── Header ── -->
+    <header class="vault-header">
+      <div class="vault-brand">
+        <a href="../settings/settings.html" class="back-btn" title="Settings">← Settings</a>
+        <div class="brand-logo"><span>📦</span> <h1>Application Vault</h1></div>
+      </div>
+      <div class="vault-header-actions">
+        <button class="btn btn-ghost btn-sm" id="btnExportJSON">⬇️ Export JSON</button>
+        <button class="btn btn-ghost btn-sm" id="btnExportCSV">⬇️ Export CSV</button>
+      </div>
+    </header>
+
+    <!-- ── Stats Bar ── -->
+    <div class="stats-bar" id="statsBar">
+      <div class="stat-card">
+        <div class="stat-val" id="svTotal">0</div>
+        <div class="stat-key">Total Tracked</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="svApplied">0</div>
+        <div class="stat-key">Applied</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="svInterviewing">0</div>
+        <div class="stat-key">Interviewing</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val offer" id="svOffered">0</div>
+        <div class="stat-key">Offers</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val accent" id="svAvgScore">—</div>
+        <div class="stat-key">Avg Fit Score</div>
+      </div>
+    </div>
+
+    <!-- ── Filters ── -->
+    <div class="filters-bar">
+      <input type="text" id="searchInput" class="filter-search" placeholder="🔍 Search company or role...">
+      <select id="filterStatus" class="filter-select">
+        <option value="">All Statuses</option>
+        <option value="analyzed">Analyzed</option>
+        <option value="applied">Applied</option>
+        <option value="interviewing">Interviewing</option>
+        <option value="offered">Offered</option>
+        <option value="rejected">Rejected</option>
+      </select>
+      <select id="sortBy" class="filter-select">
+        <option value="date">Sort: Newest First</option>
+        <option value="score">Sort: Score ↓</option>
+        <option value="company">Sort: Company A–Z</option>
+      </select>
+    </div>
+
+    <!-- ── Main Area ── -->
+    <div class="vault-main">
+      <!-- Empty State -->
+      <div class="vault-empty" id="vaultEmpty">
+        <div class="empty-icon">📭</div>
+        <div class="empty-title">No applications tracked yet</div>
+        <div class="empty-sub">Analyze a job page and click 💾 Save to start tracking your applications here.</div>
+      </div>
+
+      <!-- Applications Table -->
+      <div class="vault-table-wrap" id="vaultTableWrap" style="display:none">
+        <table class="vault-table">
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Role</th>
+              <th>Platform</th>
+              <th>Date</th>
+              <th>Score</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="vaultTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── Detail Modal ── -->
+    <div class="modal-overlay" id="detailModal" style="display:none">
+      <div class="modal">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <h2 class="modal-title" id="modalTitle">—</h2>
+            <div class="modal-subtitle" id="modalSubtitle">—</div>
+          </div>
+          <button class="modal-close" id="btnModalClose">✕</button>
+        </div>
+
+        <div class="modal-meta-row">
+          <span class="meta-badge" id="modalPlatform">—</span>
+          <span class="meta-date" id="modalDate">—</span>
+          <span class="meta-url"><a id="modalUrl" href="#" target="_blank" rel="noopener">Open Posting ↗</a></span>
+        </div>
+
+        <div class="modal-tabs">
+          <button class="modal-tab active" data-mtab="overview">📊 Overview</button>
+          <button class="modal-tab" data-mtab="bullets">✏️ Bullets</button>
+          <button class="modal-tab" data-mtab="questions">🎤 Interview Qs</button>
+          <button class="modal-tab" data-mtab="jd">📋 Job Description</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Overview Tab -->
+          <div class="modal-tab-content active" id="mtab-overview">
+            <div class="modal-score-row">
+              <div class="modal-score-big" id="modalScore">—</div>
+              <div class="modal-score-label">/ 100 Fit Score</div>
+            </div>
+            <div class="modal-section-label">Key Matches</div>
+            <div id="modalMatches"></div>
+            <div class="modal-section-label">Gaps</div>
+            <div id="modalGaps"></div>
+            <div class="modal-section-label">Notes</div>
+            <textarea class="modal-notes" id="modalNotes" placeholder="Add your notes..."></textarea>
+            <button class="btn btn-primary btn-sm" id="btnSaveNotes">Save Notes</button>
+          </div>
+
+          <!-- Bullets Tab -->
+          <div class="modal-tab-content" id="mtab-bullets">
+            <div id="modalBullets"></div>
+          </div>
+
+          <!-- Interview Questions Tab -->
+          <div class="modal-tab-content" id="mtab-questions">
+            <div id="modalQuestions"></div>
+          </div>
+
+          <!-- JD Tab -->
+          <div class="modal-tab-content" id="mtab-jd">
+            <pre class="jd-text" id="modalJdText"></pre>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <select class="status-select" id="modalStatusSelect">
+            <option value="analyzed">📊 Analyzed</option>
+            <option value="applied">📨 Applied</option>
+            <option value="interviewing">🤝 Interviewing</option>
+            <option value="offered">🎉 Offered!</option>
+            <option value="rejected">❌ Rejected</option>
+          </select>
+          <button class="btn btn-primary btn-sm" id="btnUpdateStatus">Update Status</button>
+          <button class="btn btn-danger btn-sm" id="btnDeleteSnapshot">🗑 Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="vault.js"></script>
+</body>
+</html>

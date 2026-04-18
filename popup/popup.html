@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobCopilot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <!-- Header -->
+    <div class="popup-header">
+      <div class="logo">
+        <div class="logo-icon">🚀</div>
+        <div class="logo-text">
+          <span class="logo-name">JobCopilot</span>
+          <span class="logo-tagline">AI Career Strategist</span>
+        </div>
+      </div>
+      <div class="status-dot" id="statusDot" title="Status"></div>
+    </div>
+
+    <!-- Current Page Status -->
+    <div class="page-status-card" id="pageStatusCard">
+      <div class="page-status-icon" id="pageStatusIcon">📄</div>
+      <div class="page-status-text">
+        <div class="page-status-title" id="pageStatusTitle">Scanning page...</div>
+        <div class="page-status-sub" id="pageStatusSub">Navigate to a job posting</div>
+      </div>
+    </div>
+
+    <!-- Score Badge (shows when analysis exists) -->
+    <div class="score-banner" id="scoreBanner" style="display:none">
+      <div class="score-banner-left">
+        <span class="score-label">Fit Score</span>
+        <span class="score-value" id="popupScore">—</span>
+        <span class="score-unit">/100</span>
+      </div>
+      <div class="score-banner-right">
+        <span class="score-company" id="popupCompany"></span>
+      </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="stats-row" id="statsRow">
+      <div class="stat-item">
+        <span class="stat-num" id="statTotal">—</span>
+        <span class="stat-label">Tracked</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" id="statApplied">—</span>
+        <span class="stat-label">Applied</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" id="statInterviewing">—</span>
+        <span class="stat-label">Interviews</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" id="statAvgScore">—</span>
+        <span class="stat-label">Avg Score</span>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="actions">
+      <button class="btn btn-primary" id="btnOpenPanel">
+        <span>🎯</span> Open Analysis Panel
+      </button>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btnSettings">
+          <span>⚙️</span> Settings
+        </button>
+        <button class="btn btn-secondary" id="btnVault">
+          <span>📦</span> Vault
+        </button>
+      </div>
+    </div>
+
+    <!-- Setup Warning -->
+    <div class="setup-warning" id="setupWarning" style="display:none">
+      <span>⚠️</span>
+      <span id="setupWarningText">API key not configured</span>
+    </div>
+
+    <!-- Footer -->
+    <div class="popup-footer">
+      <span>JobCopilot v1.0</span>
+      <span class="separator">·</span>
+      <span id="profileStatus">No profile loaded</span>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

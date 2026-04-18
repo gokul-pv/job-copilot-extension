@@ -1,0 +1,81 @@
+{
+  "manifest_version": 3,
+  "name": "JobCopilot — AI Career Strategist",
+  "version": "1.0.0",
+  "description": "Transform job hunting with AI-powered fit scoring, tailored resume bullets, and strategic interview prep.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting",
+    "sidePanel",
+    "tabs",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "*://*.linkedin.com/*",
+    "*://*.glassdoor.com/*",
+    "*://*.greenhouse.io/*",
+    "*://*.lever.co/*",
+    "*://*.workday.com/*",
+    "*://*.indeed.com/*",
+    "*://*.jobs.ashbyhq.com/*",
+    "*://*.apply.workable.com/*",
+    "*://*.smartrecruiters.com/*",
+    "*://*.recruitee.com/*"
+  ],
+  "background": {
+    "service_worker": "background/service_worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "assets/icon16.png",
+      "32": "assets/icon32.png",
+      "48": "assets/icon48.png",
+      "128": "assets/icon128.png"
+    },
+    "default_title": "JobCopilot — AI Career Strategist"
+  },
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
+  "icons": {
+    "16": "assets/icon16.png",
+    "32": "assets/icon32.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.linkedin.com/jobs/*",
+        "*://*.glassdoor.com/job-listing/*",
+        "*://*.glassdoor.com/Job/*",
+        "*://*.glassdoor.com/jobs/*",
+        "*://*.greenhouse.io/jobs/*",
+        "*://*.lever.co/*",
+        "*://*.workday.com/*/job/*",
+        "*://*.indeed.com/viewjob*",
+        "*://*.indeed.com/jobs*",
+        "*://*.jobs.ashbyhq.com/*",
+        "*://*.apply.workable.com/*/j/*",
+        "*://*.smartrecruiters.com/*/posting/*",
+        "*://*.recruitee.com/o/*"
+      ],
+      "js": ["content/content_script.js"],
+      "css": ["content/content_style.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_ui": {
+    "page": "settings/settings.html",
+    "open_in_tab": true
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["assets/*"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
